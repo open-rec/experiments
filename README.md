@@ -1,17 +1,18 @@
 # OpenRec Experiments
 
-Reproducible recommender-system research built on OpenRec. The initial datasets
-are **EB-NeRD**, **KuaiRand-1K**, **RecSys 2025 Synerise**, and **RecSys 2026 Music-CRS**. The project first establishes trustworthy
-baselines, then studies training-serving feature consistency, feature freshness,
-and the trade-off between recommendation quality and system cost.
+Reproduce offline recommendation experiments on **EB-NeRD**, **KuaiRand-1K**,
+**RecSys 2025 Synerise** and **RecSys 2026 Music-CRS**. Compare baselines and study
+how feature freshness and training-serving consistency affect quality and cost.
 
-**Current status: Music-CRS recommendation metrics have been evaluated on the
-official devset; Synerise user profiles have been compared with the organizer's
-example baseline on its official local six-task pipeline. Neither result is an
-official leaderboard submission.** The first version reuses the
-feature aggregation, `FeatureSpace`, LR, and FM implementations from
-`rec-algorithm`. Experiment checkpoints use OpenRec model formats but are never
-published to a serving environment automatically.
+[OpenRec quick start](https://github.com/open-rec/openrec#quick-start) · [Install](#installation) · [Run baselines](#baseline-experiments) · [Share results](https://github.com/open-rec/openrec/discussions/categories/show-and-tell) · [Ask a question](https://github.com/open-rec/openrec/discussions/categories/q-a)
+
+Music-CRS recommendation metrics use the official development set. Synerise user
+profiles were compared with the organizer's example baseline in its local six-task
+pipeline. Both results are local evaluations and have no official leaderboard ranking.
+
+The experiments reuse feature aggregation, `FeatureSpace`, LR and FM from
+[rec-algorithm](https://github.com/open-rec/rec-algorithm). Checkpoints use OpenRec model
+formats and remain offline unless you deploy them explicitly.
 
 ## Code layout
 
