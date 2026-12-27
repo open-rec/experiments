@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from ...provenance import digest, git_state, write_json
+from ...provenance import algorithm_state, digest, git_state, write_json
 from ...openrec import load_openrec
 
 
@@ -408,10 +408,11 @@ def run(config, evaluator_path, output):
     output.mkdir(parents=True, exist_ok=True)
     write_json(output / "predictions.json", predictions)
     write_json(output / "scores.json", scores)
+    algorithm = algorithm_state(root)
     write_json(output / "manifest.json", {
         "schema": 1, "task": "music_crs_official_devset", "config": config,
         "evaluator_commit": git_state(evaluator)["commit"],
-        "openrec_commit": git_state(root)["commit"],
+        "openrec_commit": algorithm["commit"], "openrec_git": algorithm,
         "source_sha256": digest(__file__),
         "train_sha256": digest(config["train_events"]),
         "test_sha256": digest(config["test_events"]),

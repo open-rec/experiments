@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ...provenance import digest, git_state, write_json
+from ...provenance import algorithm_state, digest, write_json
 from ...openrec import load_openrec
 
 
@@ -152,7 +152,7 @@ def create_profiles(config, output):
             "expanded_features": expanded_manifest,
             "client_ids_sha256": digest(output / "client_ids.npy"),
             "embeddings_sha256": digest(output / "embeddings.npy"),
-            "openrec_git": git_state(root), "source_sha256": digest(__file__),
+            "openrec_git": algorithm_state(root), "source_sha256": digest(__file__),
         })
         return {"users": len(clients), "dimensions": features.shape[1]}
 
@@ -203,6 +203,6 @@ def create_profiles(config, output):
         "as_of_time": as_of_time,
         "client_ids_sha256": digest(output / "client_ids.npy"),
         "embeddings_sha256": digest(output / "embeddings.npy"),
-        "openrec_git": git_state(root), "source_sha256": digest(__file__),
+        "openrec_git": algorithm_state(root), "source_sha256": digest(__file__),
     })
     return {"users": len(clients), "dimensions": features.shape[1]}

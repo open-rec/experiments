@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 from .datasets import get_dataset
-from .provenance import digest, git_state, write_json
+from .provenance import algorithm_state, digest, git_state, write_json
 
 
 def prepare_retrieval(config, output):
@@ -133,7 +133,7 @@ def run_retrieval(config, output):
         "protocol": "train-only static recall; observed prior positive triggers; full train item catalog",
         "config": config, "prepared_sha256": digest(source),
         "openrec_algorithm": str(root),
-        "openrec_git": git_state(root),
+        "openrec_git": algorithm_state(root),
         "experiments_git": git_state(Path(__file__).resolve().parents[1]),
         "retrieval_source_sha256": digest(__file__),
         "dataset_source_sha256": digest(inspect.getfile(

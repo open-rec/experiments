@@ -22,3 +22,6 @@ include = ["openrec_experiments*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+openrec_experiments = ["compatibility.json"]

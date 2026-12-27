@@ -25,7 +25,7 @@ from .datasets.ebnerd.runner_features import (
 from .evaluation import evaluate
 from .features import materialize
 from .openrec import load_openrec
-from .provenance import digest, git_state, write_json
+from .provenance import algorithm_state, digest, git_state, write_json
 from .semantic import load_embeddings
 from .temporal import timestamp
 
@@ -130,7 +130,7 @@ def run(config, output):
     experiment_root = Path(__file__).resolve().parents[1]
     run_manifest = {
         "status": "running", "config": config, "data": manifest,
-        "repositories": {"experiments": git_state(experiment_root), "rec-algorithm": git_state(root)},
+        "repositories": {"experiments": git_state(experiment_root), "rec-algorithm": algorithm_state(root)},
         "environment": {"python": sys.version, "platform": platform.platform(),
                         "cpu_count": os.cpu_count(), "device": str(device),
                         "packages": {name: importlib.metadata.version(name) for name in

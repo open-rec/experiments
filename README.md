@@ -58,11 +58,19 @@ cross-platform lock file.
 
 ### CI installation
 
-CI pins `rec-algorithm` to `8cd58b8491470027a5e24ed1e4dd7cfd99d569fb`,
-the revision locked by the OpenRec 0.2.0 distribution release manifest,
-which includes the content-feature, LightGBM, Transformer, sparse retrieval and
-candidate-ranking modules used by the current experiment runner. Use this revision to reproduce CI locally;
-update the pinned revision together with new algorithm-contract dependencies.
+The [compatibility lock](openrec_experiments/compatibility.json) targets
+[OpenRec v0.2.2](https://github.com/open-rec/openrec/blob/v0.2.2/release/openrec.json).
+CI checks both pinned commits, the catalog and the bootstrap build. Experiment manifests
+record the actual algorithm checkout alongside this target. A modified checkout or
+a different commit sets `matches_target` to false. Historical reports keep their own
+revisions, datasets and protocols.
+
+With the OpenRec checkout alongside this repository, verify the target locally with
+`python -m openrec_experiments.compatibility ../openrec`. After a distribution release,
+fetch its tag and append `--update vX.Y.Z` to regenerate the lock. Review the changes
+and run the suite with the matching algorithm checkout before publishing new results.
+Keep dataset-specific research here. When porting an algorithm, compare both its final
+recommendations and serving cost in the distribution on the same held-out cohort.
 
 CI follows the rank-engine installation pattern: cache pip downloads, install
 recorded dependencies before the editable project, and upgrade pip first. The

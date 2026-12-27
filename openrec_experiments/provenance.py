@@ -23,3 +23,13 @@ def git_state(path):
     # research source is also hashed by the runner's source inventory.
     return {"commit": git("rev-parse", "HEAD"), "status": git("status", "--porcelain"),
             "diff_sha256": hashlib.sha256(git("diff", "HEAD").encode()).hexdigest()}
+
+
+def algorithm_state(path):
+    """Keep the actual revision even for work on an unreleased algorithm."""
+    from .compatibility import target
+
+    state = git_state(path)
+    release = target()
+    return {**state, "distribution_target": release,
+            "matches_target": not state["status"] and state["commit"] == release["algorithm_commit"]}
