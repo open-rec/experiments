@@ -1,6 +1,6 @@
 {
-  "version": "0.2.3",
-  "distribution_commit": "3ed2e89e30cddef5c6b0161a291781655355ca83",
+  "version": "0.2.4",
+  "distribution_commit": "bbb186ca9edab8b73e2d33d7ebc2439e2f27cd3d",
   "algorithm_commit": "b54a5803007c94acbf6166b4d63a9d069f34a1f0",
   "bootstrap_artifacts": 21,
   "catalog_version": 19,

@@ -59,7 +59,7 @@ cross-platform lock file.
 ### CI installation
 
 The [compatibility lock](openrec_experiments/compatibility.json) targets
-[OpenRec v0.2.3](https://github.com/open-rec/openrec/blob/v0.2.3/release/openrec.json).
+[OpenRec v0.2.4](https://github.com/open-rec/openrec/blob/v0.2.4/release/openrec.json).
 CI checks both pinned commits, the catalog and the bootstrap build. Experiment manifests
 record the actual algorithm checkout alongside this target. A modified checkout or
 a different commit sets `matches_target` to false. Historical reports keep their own
