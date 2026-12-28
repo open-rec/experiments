@@ -87,9 +87,11 @@ def test_contextual_features_are_label_independent_and_train_fitted():
     first, names = contextual_features(frame, mask)
     changed = frame.copy()
     changed["label"] ^= 1
+    changed = changed.drop(columns=["position"])
     second, repeated = contextual_features(changed, mask)
     assert names == repeated
-    assert names[:3] == ["context.position", "context.candidate_count", "context.position_ratio"]
+    assert names[0] == "context.candidate_count"
+    assert not any("position" in name for name in names)
     np.testing.assert_array_equal(first, second)
 
 
@@ -413,3 +415,23 @@ def test_kuairand_csv_end_to_end_and_data_tamper(tmp_path):
     source.write_bytes(b"tampered")
     with pytest.raises(ValueError, match="manifest"):
         run(settings, tmp_path / "tampered")
+
+
+def test_official_inview_alignment_and_ties():
+    from openrec_experiments.datasets.ebnerd.official import align, score
+
+    raw = pd.DataFrame({"impression_id": [11], "user_id": [1],
+                        "article_ids_inview": [[4, 7, 2]], "article_ids_clicked": [[2, 2, 7]]})
+    pred = pd.DataFrame({"group_id": ["11"] * 3, "user_id": ["1"] * 3,
+                         "item_id": ["2", "4", "7"], "label": [1, 0, 1], "score": [0.5] * 3})
+    np.testing.assert_allclose(score(*align(raw, pred)), [[0.5, 0.75, 1, 1]])
+    for bad in (pred.iloc[1:], pred.assign(label=1), pred.assign(item_id="2"),
+                pred.assign(user_id="2"), pred.assign(score=np.nan)):
+        with pytest.raises(ValueError):
+            align(raw, bad)
+
+
+def test_simultaneous_session_impressions_do_not_see_one_another():
+    frame = ebnerd(*raw_ebnerd()).assign(timestamp=1000, user_id="same", session_id="same")
+    values, _ = session_exposure_features(frame)
+    assert not values[:, 3:].any()

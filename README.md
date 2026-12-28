@@ -59,7 +59,7 @@ cross-platform lock file.
 ### CI installation
 
 The [compatibility lock](openrec_experiments/compatibility.json) targets
-[OpenRec v0.2.2](https://github.com/open-rec/openrec/blob/v0.2.2/release/openrec.json).
+[OpenRec v0.2.3](https://github.com/open-rec/openrec/blob/v0.2.3/release/openrec.json).
 CI checks both pinned commits, the catalog and the bootstrap build. Experiment manifests
 record the actual algorithm checkout alongside this target. A modified checkout or
 a different commit sets `matches_target` to false. Historical reports keep their own
@@ -123,6 +123,10 @@ range, and the output digest. Preparation fails if the output already exists,
 which prevents accidental replacement of experiment inputs.
 
 ## Baseline experiments
+
+For EB-NeRD see the [complete in-view audit](results/ebnerd-inview.md).
+It pairs Binary and LambdaRank across three seeds, checks raw candidate and
+label identity, and reports a separate result without article metadata.
 
 The two newer datasets have a separate positive-only local retrieval protocol.
 See [Synerise 2025](datasets/synerise_2025/README.md) and

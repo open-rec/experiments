@@ -1,0 +1,45 @@
+{
+  "dataset": "ebnerd",
+  "data": "data/processed/ebnerd-small-context-v2.parquet",
+  "openrec_algorithm": "../rec-algorithm",
+  "model": "lightgbm",
+  "seed": 42,
+  "threads": 12,
+  "context_features": true,
+  "session_exposure_features": true,
+  "past_candidate_exposure_features": true,
+  "past_candidate_exposure_extended_features": true,
+  "train_start": "2023-05-18T07:00:00Z",
+  "validation_start": "2023-05-22T07:00:00Z",
+  "test_start": "2023-05-25T07:00:00Z",
+  "test_end": "2023-06-01T07:00:00Z",
+  "update_interval_ms": 86400000,
+  "feedback_delay_ms": 3600000,
+  "evaluation_feedback": "frozen",
+  "lightgbm": {
+    "n_estimators": 120,
+    "learning_rate": 0.05,
+    "num_leaves": 31,
+    "min_child_samples": 100,
+    "subsample": 0.9,
+    "colsample_bytree": 0.9,
+    "reg_lambda": 1.0,
+    "deterministic": true,
+    "force_col_wise": true,
+    "early_stopping_rounds": 0,
+    "eval_at": [
+      10
+    ]
+  },
+  "ranking_objective": "lambdarank",
+  "feature_selection": {
+    "user": [
+      "user.event_count",
+      "user.event_click_rate"
+    ],
+    "candidate": [
+      "item.event_count",
+      "item.event_click_rate"
+    ]
+  }
+}

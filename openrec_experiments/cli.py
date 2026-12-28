@@ -13,6 +13,7 @@ def main():
         if name == "run":
             sub.add_argument("--model", choices=["popularity", "lr", "fm", "lightgbm", "transformer"])
             sub.add_argument("--seed", type=int)
+            sub.add_argument("--ranking-objective", choices=["binary", "lambdarank"])
     summary = commands.add_parser("report")
     summary.add_argument("--runs", nargs="+", required=True, type=Path)
     summary.add_argument("--output", required=True, type=Path)
@@ -55,6 +56,10 @@ def main():
         from .runner import run
         if args.model is not None:
             config["model"] = args.model
+        if args.ranking_objective is not None:
+            if config["model"] != "lightgbm" or config["dataset"] != "ebnerd":
+                parser.error("--ranking-objective requires EB-NeRD LightGBM")
+            config["ranking_objective"] = args.ranking_objective
         if args.seed is not None:
             config["seed"] = args.seed
         print(json.dumps(run(config, args.output), indent=2, allow_nan=False))

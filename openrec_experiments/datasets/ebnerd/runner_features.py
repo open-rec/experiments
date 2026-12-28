@@ -124,7 +124,7 @@ def apply_semantic_title_fallback(items, semantic_present, candidate_indices):
 def contextual_features(frame, train_mask):
     """Fit and materialize request/candidate context without label access."""
     required = {
-        "position", "candidate_count", "timestamp", "device_type",
+        "candidate_count", "timestamp", "device_type",
         "is_subscriber", "is_authenticated",
     }
     missing = required - set(frame.columns)
@@ -132,7 +132,7 @@ def contextual_features(frame, train_mask):
         raise ValueError("contextual feature columns are missing: %s" % sorted(missing))
     train = frame.loc[train_mask]
     values, names = [], []
-    for name in ("position", "candidate_count"):
+    for name in ("candidate_count",):
         raw = pd.to_numeric(frame[name], errors="coerce")
         fitted = pd.to_numeric(train[name], errors="coerce")
         mean = float(fitted.mean()) if fitted.notna().any() else 0.0
@@ -140,9 +140,8 @@ def contextual_features(frame, train_mask):
         scale = scale if scale > 1e-12 else 1.0
         values.append(np.clip((raw.fillna(mean).to_numpy() - mean) / scale, -3, 3))
         names.append("context." + name)
-    denominator = pd.to_numeric(frame.candidate_count, errors="coerce").clip(lower=1)
-    values.append(pd.to_numeric(frame.position, errors="coerce").fillna(0).to_numpy() / denominator)
-    names.append("context.position_ratio")
+    # Logged display order is a property of the source recommender.
+    # Neither the original slot nor a normalized slot is a serving feature.
     instant = pd.to_datetime(frame.timestamp, unit="ms", utc=True)
     for name, number, period in (
         ("hour", instant.dt.hour.to_numpy(), 24),
@@ -410,8 +409,15 @@ def session_exposure_features(frame):
         times = deque()
         recent = deque(maxlen=20)
         previous_time = None
+        pending = []
         for row in ordered.itertuples(index=False):
             now = int(row.timestamp)
+            if pending and pending[0][0] != now:
+                for stamp, items in pending:
+                    times.append(stamp)
+                    recent.append(items)
+                    previous_time = stamp
+                pending.clear()
             while times and times[0] < now - 86_400_000:
                 times.popleft()
             count_24h = len(times)
@@ -426,9 +432,7 @@ def session_exposure_features(frame):
                     np.log1p(count_1h), np.log1p(count_24h), np.log1p(elapsed),
                     *(float(item_id in unions[width]) for width in (1, 2, 5, 10, 20)),
                 ]
-            times.append(now)
-            recent.append(set(row.item_ids))
-            previous_time = now
+            pending.append((now, set(row.item_ids)))
     return output, [
         "statistical.user_impression_count_1h_log",
         "statistical.user_impression_count_24h_log",

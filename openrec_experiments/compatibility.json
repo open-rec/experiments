@@ -1,8 +1,8 @@
 {
-  "version": "0.2.2",
-  "distribution_commit": "03329305f0e7d84dbe0b77b30566358ba9e0c519",
-  "algorithm_commit": "c2a15f91dbff60a97553e1498ae1a982eff1bb31",
-  "bootstrap_artifacts": 19,
-  "catalog_version": 18,
-  "catalog_sha256": "7a29249c30dd1b5c0fcb5555a38012793d4f266d3041ca36629b1f729706fceb"
+  "version": "0.2.3",
+  "distribution_commit": "3ed2e89e30cddef5c6b0161a291781655355ca83",
+  "algorithm_commit": "b54a5803007c94acbf6166b4d63a9d069f34a1f0",
+  "bootstrap_artifacts": 21,
+  "catalog_version": 19,
+  "catalog_sha256": "45d3405506973f68569401456c2503227aef60892de58fe42bb8dcfce65186b2"
 }

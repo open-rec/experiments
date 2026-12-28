@@ -282,11 +282,18 @@ def run(config, output):
                 params = dict(config.get("lightgbm", {}))
                 params.setdefault("random_state", seed)
                 params.setdefault("n_jobs", int(config.get("threads", 2)))
-                lightgbm_class = (
-                    LightGBMBinaryModel
-                    if get_dataset(config["dataset"]).ranking_objective == "binary"
-                    else LightGBMRankModel
-                )
+                objective = get_dataset(config["dataset"]).ranking_objective
+                if "ranking_objective" in config:
+                    if config["dataset"] != "ebnerd" or config["ranking_objective"] not in ("binary", "lambdarank"):
+                        raise ValueError("only EB-NeRD supports paired binary and lambdarank trials")
+                    objective = config["ranking_objective"]
+                if "objective" in params:
+                    raise ValueError("set ranking_objective instead of overriding the model objective")
+                lightgbm_class = LightGBMBinaryModel if objective == "binary" else LightGBMRankModel
+                if objective == "binary" and config["dataset"] == "ebnerd":
+                    if params.pop("early_stopping_rounds", 0):
+                        raise ValueError("use a fixed tree count for the binary classifier")
+                    params.pop("eval_at", None)
                 model = lightgbm_class(**params).fit(
                     features[train_mask], frame.label.to_numpy()[train_mask],
                     frame.group_id.to_numpy()[train_mask],
@@ -299,9 +306,7 @@ def run(config, output):
                 predictions = model.predict_proba(features)
                 run_manifest["feature_selection"] = selection
                 run_manifest["feature_dimension"] = features.shape[1]
-                run_manifest["ranking_objective"] = (
-                    get_dataset(config["dataset"]).ranking_objective
-                )
+                run_manifest["ranking_objective"] = objective
             else:
                 x = torch.from_numpy(features)
                 y = torch.tensor(frame.label.to_numpy(), dtype=torch.float32).reshape(-1, 1)
