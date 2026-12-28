@@ -1,7 +1,7 @@
 {
-  "version": "0.2.4",
-  "distribution_commit": "bbb186ca9edab8b73e2d33d7ebc2439e2f27cd3d",
-  "algorithm_commit": "b54a5803007c94acbf6166b4d63a9d069f34a1f0",
+  "version": "0.2.5",
+  "distribution_commit": "30902d6d1454436bfe3c397980695bf312704845",
+  "algorithm_commit": "0b09bb1e2824869a213e1e030c699fe279580b85",
   "bootstrap_artifacts": 21,
   "catalog_version": 19,
   "catalog_sha256": "45d3405506973f68569401456c2503227aef60892de58fe42bb8dcfce65186b2"
