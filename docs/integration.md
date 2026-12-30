@@ -28,8 +28,8 @@ production materializers before cluster release. Sparse retrieval and
 `CandidateRankingFeatureBuilder` experiments do not automatically install a
 trained candidate reranker into rank-engine. See the distribution's
 [feature and model lifecycle](https://github.com/open-rec/openrec/blob/master/docs/architecture.md#feature-and-model-lifecycle) for production rollout boundaries.
-The [common-feature result audit](../results/ebnerd-small-common-features-v2.md#feature-ownership-audit)
-separately identifies the experimental features that still lack online materialization.
+The [EB-NeRD result](../results/README.md#eb-nerd-small) illustrates this
+boundary. Logged display position is unavailable when scoring a new list.
 
 ## Algorithm-specific query recall names
 
@@ -40,7 +40,7 @@ L2 normalization and 4096-dimensional query/catalog vectors. The OpenRec adapter
 `algorithm.recall.query_qwen_emb.QueryQwenEmbeddingRecall`; generic history and sequence
 retrieval retains the generic `QueryEmbeddingRecall` and does not imply Qwen encoding.
 
-Upstream cache filenames (`query_embeddings.npy`, `query_meta.parquet`), published result
-reports and baseline config filenames retain their historical names for reproducibility.
+The [Music-CRS configurations](../datasets/music_crs_2026/README.md)
+use the original upstream cache filenames `query_embeddings.npy` and `query_meta.parquet`.
 Migrate custom configuration keys and regenerate rank features/models when changing the
 channel name; existing recorded metrics are not results of a rerun under the new names.

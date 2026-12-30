@@ -1,83 +1,69 @@
-# Published experiment summaries
+# Best recorded OpenRec results
 
-This directory contains small, reviewable summaries derived from immutable run
-manifests. Raw datasets, predictions, checkpoints, and complete run directories
-remain under Git-ignored paths.
+Each CSV covers the highest-scoring OpenRec configuration for the listed
+evaluation, including all recorded seeds or tasks. These historical local
+evaluations do not establish a public leaderboard rank or online uplift.
+Keep intermediate reports under `runs/`. Follow the
+[publication steps](../docs/results.md#publishing-a-result) when replacing a result.
 
-Results are preliminary until the protocol document removes its draft status,
-official scorer parity is established, and all declared strong baselines have
-been reproduced.
+| Dataset | Configuration | Evaluation | Primary result | Details |
+| --- | --- | --- | --- | --- |
+| [EB-NeRD small](#eb-nerd-small) | LightGBM LambdaRank with past engagement | Public validation week | Impression-macro AUC **0.822243** | [Metrics](ebnerd-small.csv) |
+| [KuaiRand-1K](#kuairand-1k) | History Transformer with video metadata | Temporal holdout, three seeds | Standard AUC **0.75846**, Random AUC **0.68197** | [Seeds](kuairand-1k.csv) |
+| [Synerise 2025](#synerise-2025) | OpenRec v2 with organizer features | Official local split | Six-task sum **4.4947** | [Tasks](synerise-2025.csv) |
+| [Music-CRS 2026](#music-crs-2026) | LightGBM LambdaRank with BM25 and Qwen3 embeddings | Official public devset | nDCG@20 **0.19091** | [Metrics](music-crs-2026.csv) |
 
-`openrec-0.2.0-regression-audit.md` records release compatibility checks and
-real-data reruns against the algorithm revision pinned by OpenRec 0.2.0.
-It distinguishes reproduced experiments from evaluations unavailable locally.
+## EB-NeRD small
 
-`music-crs-2026-official-devset-v1.md` compares OpenRec Hot + ItemBasedI2I with
-the organizer's published devset baselines using the same recommendation
-metrics. The official Popularity prediction artifact passes scorer parity.
+The [stage 14 study](../datasets/ebnerd/best.json)
+ranked 2,928,942 displayed candidates in 244,647 impressions from May 25 to
+June 1, 2023. Both boundaries are at 07:00 UTC. The historical peak used seed
+42, 500 trees and 197 encoded inputs. The [optimization history](../docs/EBNERD_OPTIMIZATION.md)
+explains the five inputs later removed from the active implementation.
 
-`synerise-2025-official-local-v1.md` compares OpenRec user profiles with the
-organizer's example aggregated-feature profiles on the same official local
-split and fixed downstream trainer. Its local scores remain separate from the
-published final leaderboard's undisclosed target windows.
+The [current runner](../datasets/ebnerd/README.md) also excludes the logged
+display position and position ratio used by the historical model. These
+inputs are unavailable for new lists. Expect a different feature matrix
+when rerunning the study.
 
-`synerise-2025-official-local-v2.md` evaluates the expanded OpenRec conversion,
-category, and price features with the same official six-task evaluator.
+Run directory `runs/ebnerd-stage14-past-engagement-lightgbm-seed42/`.
 
-`music-crs-2026-retrieval-v1.md` records a separate positive-only OpenRec recall
-study over organizer conversation turns. Its target is the logged music turn,
-not the official challenge's listener-preference and response-quality target.
+## KuaiRand-1K
 
-`synerise-2025-retrieval-v1.md` records the same local OpenRec recall comparison
-on the organizer's raw purchase data. It is separate from the official
-Universal Behavioral Profiles challenge.
+The [Transformer](../datasets/kuairand/best.json) attends to
+the last 50 eligible clicks using video type, upload type and tags. Evaluation
+freezes feedback at the training cutoff with a one-hour delay. Random-policy
+events are excluded from training, validation and history.
 
-Both newer study reports include separately sourced official baseline data.
-The corresponding `datasets/*/official_baselines.csv` files preserve the
-published figures without merging incompatible evaluation protocols.
+Across seeds 42, 43 and 44, Standard AUC was 0.75846 ± 0.00123 on 6,654,709
+exposures and Random AUC was 0.68197 ± 0.00313 on 43,028 exposures. Values
+after ± are sample standard deviations. Random-policy LogLoss varied
+across seeds, so probabilities need calibration. The
+[paper's global-feature study](https://github.com/open-rec/experiments/blob/v0.1.0/results/kuairand-1k-pit-global-v1.md)
+used a different feature set.
 
-`kuairand-1k-pit-global-v1.md` reports Popularity, LR, FM, and binary LightGBM
-using only the stable OpenRec global point-in-time feature catalog. Its
-companion CSV preserves per-seed metrics and excludes dataset-specific content
-or EB-NeRD-only features.
+Run directories `runs/kuairand/transformer-content-seed{42,43,44}/`.
 
-The retained EB-NeRD-small model summaries include a clearly separated
-validation reference from the supplied RecSys Challenge 2024 first-place source tree. External rows
-are not added to the run-derived CSV and are not treated as protocol-matched
-OpenRec experiments.
+## Synerise 2025
 
-The historical `ebnerd-large-to-small-v1.md` summary is not retained in this
-checkout. It recorded the separate scale experiment that trains
-on the large population with deterministic negative sampling and predicts the
-complete small validation candidate sets. Its protocol differences are stated
-next to the result and it is not merged into the baseline-v1 comparison table.
-The body-embedding input used by that historical run has been retired because
-EB-NeRD does not provide reliable body text for the entity population and its
-measured gain did not justify the storage and inference cost.
+The [v2 profile](../datasets/synerise_2025/best.json)
+appends 71 OpenRec features to the organizer's 320 dimensions for 1,000,000
+clients. The official evaluator at `e91c1a62f84611151a399ce157e6031a4a73618f`
+kept the best validation score over three epochs for each task. The total
+covers this single local run. The final leaderboard uses hidden target windows.
 
-The historical `ebnerd-small-recsys2024-reference.md` summary is not retained in
-this checkout. It recorded an isolated execution of the
-RecSys Challenge 2024 winner repository's supplied Kami small configurations.
-It reports complete-validation impression AUC for LightGBM, CatBoost, and their
-tree-only weighted mean, and separates these results from the repository's
-large-data neural ensemble reference.
+Run directory `runs/synerise-2025/official-local-comparison-v2/`.
 
-The historical `ebnerd-small-lightgbm-v1.md` summary is not retained in this
-checkout. It recorded the first protocol-matched OpenRec tree
-baseline. It compares the existing content selection with an expanded selection
-of already implemented causal aggregates.
+## Music-CRS 2026
 
-The historical `ebnerd-small-context-v1.md` summary is not retained in this
-checkout. It recorded the first categorized feature-family
-ablation across LR, FM, and LightGBM. Context is useful for the tree ranker but
-is not enabled universally because it does not improve all three models.
+The [sparse recall study](../datasets/music_crs_2026/best.json)
+used 40,000 training requests, 12,000 validation requests and 300 candidates
+per dev turn. The official evaluator at `3dd7455179fe69a0396f6007c89c078824498415`
+scored 20 recommendations per turn across 1,000 sessions and 8,000 turns.
+Empty responses leave conversation quality unmeasured.
 
-`ebnerd-small-model-comparison-v1.md` is the three-seed, same-feature comparison
-of OpenRec LR, FM, and LightGBM on EB-NeRD-small. Its companion CSV retains each
-individual run instead of publishing only aggregate values.
+For context, the [external Hallucinated recipe](../docker/recsys2026-champion/README.md#public-devset)
+retrained on 15,199 disjoint train sessions achieved **0.32371** nDCG@20
+with XGBoost on this same devset. Blind-B uses private labels.
 
-`ebnerd-small-common-features-v2.md` reports Popularity, LR, FM, and LightGBM
-under one EB-NeRD-small protocol, matching the structure of the KuaiRand
-summary. It applies the current strongest common causal feature configuration
-to the learned models and separates global catalog membership from production
-online materialization readiness.
+Run directory `runs/music-crs-2026-openrec-lightgbm-sparse-v1/`.

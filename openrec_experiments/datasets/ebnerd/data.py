@@ -8,6 +8,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from ...data import validate
+from ...outputs import output_path
 from ...provenance import digest, write_json
 
 def ebnerd(behaviors, articles):
@@ -145,7 +146,7 @@ def _project_behavior_batch(behaviors, metadata, sample_negative):
 
 def prepare_large_to_small(config, output):
     """Use every large-train impression with one deterministic negative; test on full small."""
-    output = Path(output)
+    output = output_path(output, prepared=True)
     if output.exists():
         raise FileExistsError(output)
     train_path = Path(config["large_train_behaviors"])

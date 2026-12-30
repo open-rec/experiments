@@ -1,0 +1,2 @@
+model,objective,seed,encoded_dimensions,impressions,candidates,impression_macro_auc,impression_macro_mrr,impression_macro_ndcg@5,impression_macro_ndcg@10
+lightgbm,lambdarank,42,197,244647,2928942,0.8222434566606637,0.6139275936867649,0.6821952696904116,0.7027661260045758

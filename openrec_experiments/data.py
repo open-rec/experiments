@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 
 from .datasets import get_dataset
+from .outputs import output_path
 from .provenance import digest, write_json
 
 REQUIRED = ["sample_id", "group_id", "user_id", "item_id", "timestamp", "label", "policy", "scene"]
@@ -29,7 +30,7 @@ def prepare(config, output):
     if config.get("task") == "implicit_retrieval_v1":
         from .retrieval import prepare_retrieval
         return prepare_retrieval(config, output)
-    output = Path(output)
+    output = output_path(output, prepared=True)
     if output.exists():
         raise FileExistsError(output)
     if config.get("protocol") == "large_train_small_test_v1":

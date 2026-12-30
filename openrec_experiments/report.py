@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from .outputs import output_path
 from .provenance import digest
 
 
@@ -17,7 +18,7 @@ def flatten(value, prefix=""):
 
 
 def report(run_paths, output):
-    output = Path(output)
+    output = output_path(output)
     if output.exists():
         raise FileExistsError(output)
     rows = []

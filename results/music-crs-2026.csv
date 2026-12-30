@@ -1,0 +1,2 @@
+method,ndcg@1,ndcg@10,ndcg@20,recall@20,candidate_recall@300,catalog_diversity
+OpenRec LightGBM + sparse,0.076875,0.16934663280735188,0.1909134925651455,0.372625,0.609,0.47831998470395787

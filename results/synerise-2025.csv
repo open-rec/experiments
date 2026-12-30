@@ -1,0 +1,8 @@
+task,openrec_v2
+churn,0.7084
+propensity_category,0.7646
+propensity_sku,0.7610
+conversion,0.7153
+propensity_new_sku,0.7734
+propensity_price,0.7720
+sum_of_task_scores,4.4947

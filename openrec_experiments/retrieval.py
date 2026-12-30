@@ -7,11 +7,12 @@ import numpy as np
 import pandas as pd
 
 from .datasets import get_dataset
+from .outputs import output_path
 from .provenance import algorithm_state, digest, git_state, write_json
 
 
 def prepare_retrieval(config, output):
-    output = Path(output)
+    output = output_path(output, prepared=True)
     if output.exists():
         raise FileExistsError(output)
     dataset = config["dataset"]
@@ -95,7 +96,7 @@ def run_retrieval(config, output):
     import json
     from .openrec import load_openrec
 
-    output = Path(output)
+    output = output_path(output)
     if output.exists():
         raise FileExistsError(output)
     source = Path(config["data"])

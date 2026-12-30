@@ -1,6 +1,12 @@
 import argparse
 import json
+import sys
 from pathlib import Path
+
+from .outputs import default_output, output_path
+
+
+RUN_HELP = "New directory under runs/ (automatic by default)"
 
 
 def main():
@@ -9,14 +15,15 @@ def main():
     for name in ["prepare", "run"]:
         sub = commands.add_parser(name)
         sub.add_argument("--config", required=True, type=Path)
-        sub.add_argument("--output", required=True, type=Path)
+        sub.add_argument("--output", required=name == "prepare", type=Path,
+                         help="Prepared data file" if name == "prepare" else RUN_HELP)
         if name == "run":
             sub.add_argument("--model", choices=["popularity", "lr", "fm", "lightgbm", "transformer"])
             sub.add_argument("--seed", type=int)
             sub.add_argument("--ranking-objective", choices=["binary", "lambdarank"])
     summary = commands.add_parser("report")
     summary.add_argument("--runs", nargs="+", required=True, type=Path)
-    summary.add_argument("--output", required=True, type=Path)
+    summary.add_argument("--output", type=Path, help="CSV path (default under runs/reports/)")
     embedding = commands.add_parser("embed-titles")
     embedding.add_argument("--articles", required=True, type=Path)
     embedding.add_argument("--output", required=True, type=Path)
@@ -25,11 +32,20 @@ def main():
     official_music = commands.add_parser("official-music")
     official_music.add_argument("--config", required=True, type=Path)
     official_music.add_argument("--evaluator", required=True, type=Path)
-    official_music.add_argument("--output", required=True, type=Path)
+    official_music.add_argument("--output", type=Path, help=RUN_HELP)
     official_synerise = commands.add_parser("official-synerise-profiles")
     official_synerise.add_argument("--config", required=True, type=Path)
-    official_synerise.add_argument("--output", required=True, type=Path)
+    official_synerise.add_argument("--output", type=Path, help=RUN_HELP)
     args = parser.parse_args()
+    automatic = args.output is None
+    if automatic:
+        args.output = default_output(args.command, getattr(args, "config", None))
+    try:
+        args.output = output_path(args.output, prepared=args.command in {"prepare", "embed-titles"}, cli=True)
+    except ValueError as error:
+        parser.error(str(error))
+    if automatic:
+        print(f"Output will be written to {args.output}", file=sys.stderr)
     if args.command == "report":
         from .report import report
         report(args.runs, args.output)

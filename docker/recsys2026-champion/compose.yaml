@@ -1,7 +1,9 @@
 services:
   champion:
     image: openrec/recsys2026-champion:local
-    build: .
+    build:
+      context: .
+      target: champion
     user: ${RECSYS2026_UID:?set RECSYS2026_UID}:${RECSYS2026_GID:?set RECSYS2026_GID}
     environment:
       HF_ENDPOINT: ${HF_ENDPOINT:-https://hf-mirror.com}

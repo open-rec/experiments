@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_music_qwen_configs_name_actual_encoder_and_keep_upstream_cache_paths():
     found = 0
-    for path in (ROOT / 'studies/baselines').glob('music-crs-2026-*.json'):
+    for path in (ROOT / 'datasets/music_crs_2026').glob('*.json'):
         config = json.loads(path.read_text())
         assert not any(key.startswith('query_embedding_') for key in config), path
         assert 'query_embedding' not in config.get('feature_weights', {}), path

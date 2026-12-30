@@ -8,6 +8,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from ...outputs import output_path
+
 
 def _ordered_union(channels, limit):
     scores = {}
@@ -167,6 +169,7 @@ def _feature_indices(names, feature_set):
 def train_and_predict(config, catalog, hot_ids, dev_query_dir, output,
                       train_sessions, dev_sessions):
     """Train with OOF requests and score dev requests without reading dev labels."""
+    output = output_path(output)
     from algorithm.feature.candidate_ranking import CandidateRankingFeatureBuilder
     from algorithm.rank.lightgbm import LightGBMRankModel
     from algorithm.recall.bm25 import BM25Recall
@@ -284,7 +287,6 @@ def train_and_predict(config, catalog, hot_ids, dev_query_dir, output,
             "turn_number": int(row["turn_number"]), "predicted_track_ids": ranked[:20],
             "predicted_response": "",
         })
-    output = Path(output)
     model.save(output / "lightgbm.txt")
     (output / "lightgbm.features.json").write_text(json.dumps({
         "schema": 1, "feature_names": [builder.feature_names[value] for value in selected],

@@ -1,4 +1,14 @@
-# RecSys 2026 Hallucinated champion final assembly
+# RecSys 2026 Hallucinated
+
+Both targets use the local `openrec/experiments-gpu:local` base image.
+Run the commands from the root of `experiments/`.
+
+| Docker target | Purpose | Workspace |
+| --- | --- | --- |
+| `champion` (default and Compose) | Verify the published Blind-B submission | Read-only source and separate output directory |
+| `clean` | Prepare disjoint training folds and run public devset experiments | Disposable writable copy of the winner source |
+
+## Blind-B final assembly
 
 The [first-place Hallucinated source](https://github.com/remaplab/recsys-challenge-2026-music-crs)
 is pinned to commit `3bc859dd716d0891f12311e6547d41a57b041b8e`.
@@ -8,11 +18,8 @@ outputs at revision `a187aa513434c5169aec8ecfffeda8c6b04aaf45`. The
 Docker adapter fetches them through `hf-mirror.com`, checks their SHA-256 hashes,
 and reruns the winner's `96_graft_turn1.py`, `98_top1_graft.py`, and
 `merge_submission.py` with its committed response file. The reconstructed
-submission must be byte-identical to `LAST.json`. It independently computes two
-public-data metrics:
-
-Only the three JSON artifacts needed for final assembly are downloaded; the
-full published artifact repository is substantially larger.
+submission must be byte-identical to `LAST.json`. The adapter downloads only
+the three required JSON artifacts and recomputes both public diversity metrics.
 
 | Metric | Recomputed from final artifact | [Official leaderboard](https://nlp4musa.github.io/music-crs-challenge/results.html) |
 | --- | ---: | ---: |
@@ -26,7 +33,7 @@ recomputed from the published files. The leaderboard reports 0.618486308,
 assembly from its published stage outputs. The upstream retrieval, reranker
 training, and 26B language-model generation are not rerun here.
 
-Run from `experiments/` with a checkout of the pinned winning commit:
+Use a checkout of the pinned winning commit.
 
 ```bash
 git clone https://github.com/remaplab/recsys-challenge-2026-music-crs.git /tmp/recsys2026-hallucinated
@@ -42,5 +49,30 @@ docker compose -f docker/recsys2026-champion/compose.yaml run --rm champion veri
 ```
 
 The output contains `LAST.json`, the two intermediate outputs, the recreated
-`prediction.json`, and `verification.json` with source and artifact hashes. All outputs are generated
-under the chosen directory; do not commit them.
+`prediction.json`, and `verification.json` with source and artifact hashes.
+Keep the outputs under the ignored `runs/` directory.
+
+## Public devset
+
+Build the `clean` target for the [eight helper scripts](clean). This target
+adds training dependencies and installs the scripts under `/opt/clean/`.
+Use a fresh copy of the pinned source for each study. Some helpers patch
+source files in place. Keep the Blind-B checkout clean for verification.
+
+Set `RECSYS2026_CLEAN_WORKSPACE` to the absolute path of the writable copy.
+Place the authorized `train-00000-of-00001.parquet` and
+`test-00000-of-00001.parquet` files under
+`data/talkpl-ai/TalkPlayData-Challenge-Dataset/data/` in that copy.
+
+```bash
+docker build --target clean -t openrec/recsys2026-champion-clean:local docker/recsys2026-champion
+docker run --rm --user "$(id -u):$(id -g)" \
+  --mount "type=bind,src=${RECSYS2026_CLEAN_WORKSPACE:?set RECSYS2026_CLEAN_WORKSPACE},dst=/workspace" \
+  --entrypoint /opt/conda/bin/python openrec/recsys2026-champion-clean:local \
+  /opt/clean/prepare_clean_split.py
+```
+
+This step writes five training folds and the official dev holdout to
+`data/splitK/` and checks for overlapping sessions. Candidate generation
+and reranker training are separate steps. See the
+[Music-CRS result](../../results/README.md#music-crs-2026) for the evaluation scope.
