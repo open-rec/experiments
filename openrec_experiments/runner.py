@@ -25,6 +25,7 @@ from .datasets.ebnerd.runner_features import (
 from .evaluation import evaluate
 from .features import materialize
 from .openrec import load_openrec
+from .outputs import output_path
 from .provenance import algorithm_state, digest, git_state, write_json
 from .semantic import load_embeddings
 from .temporal import timestamp
@@ -96,7 +97,7 @@ def run(config, output):
     if config.get("task") == "implicit_retrieval_v1":
         from .retrieval import run_retrieval
         return run_retrieval(config, output)
-    output = Path(output)
+    output = output_path(output)
     if output.exists():
         raise FileExistsError(output)
     root = load_openrec(config["openrec_algorithm"])

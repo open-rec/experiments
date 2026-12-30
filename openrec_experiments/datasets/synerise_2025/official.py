@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from ...outputs import output_path
 from ...provenance import algorithm_state, digest, write_json
 from ...openrec import load_openrec
 
@@ -121,7 +122,7 @@ def _expanded_profiles(config, data_dir, clients, as_of_time, root):
 
 
 def create_profiles(config, output):
-    output = Path(output)
+    output = output_path(output)
     if output.exists():
         raise FileExistsError(output)
     data_dir = Path(config["challenge_data_dir"])

@@ -9,6 +9,8 @@ from types import SimpleNamespace
 
 import numpy as np
 
+from ...outputs import output_path
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -80,7 +82,11 @@ def main() -> None:
     train_runner.pl = SimpleNamespace(Trainer=trainer_without_checkpoints)
     params = train.get_parser().parse_args(official_args)
     if params.score_dir:
-        Path(params.score_dir).mkdir(parents=True, exist_ok=True)
+        try:
+            scores = output_path(params.score_dir, cli=True)
+        except ValueError as error:
+            parser.error(str(error))
+        scores.mkdir(parents=True, exist_ok=True)
     train.main(params)
 
 

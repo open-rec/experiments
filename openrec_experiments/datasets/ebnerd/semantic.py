@@ -4,11 +4,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from ...outputs import output_path
 from ...provenance import digest, write_json
 
 
 def _embed_article_text(articles_path, output, model_name, text_column, batch_size=256):
-    output = Path(output)
+    output = output_path(output, prepared=True)
     if output.exists():
         raise FileExistsError(output)
     articles_path = Path(articles_path)

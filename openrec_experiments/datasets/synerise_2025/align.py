@@ -7,6 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
+from ...outputs import output_path
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -14,6 +16,10 @@ def main() -> None:
     parser.add_argument("--relevant-clients", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    try:
+        args.output = output_path(args.output, cli=True)
+    except ValueError as error:
+        parser.error(str(error))
     if args.output.exists():
         raise FileExistsError(args.output)
 

@@ -8,6 +8,7 @@ import json
 import math
 from pathlib import Path
 
+from ...outputs import output_path
 from ...provenance import digest, git_state, write_json
 
 
@@ -45,6 +46,10 @@ def main() -> None:
     parser.add_argument("--evaluator", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    try:
+        args.output = output_path(args.output, cli=True)
+    except ValueError as error:
+        parser.error(str(error))
     if args.output.exists():
         raise FileExistsError(args.output)
     openrec = _load_scores(args.openrec_scores)

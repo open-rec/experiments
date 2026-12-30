@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+from ...outputs import output_path
 from ...provenance import algorithm_state, digest, git_state, write_json
 from ...openrec import load_openrec
 
@@ -258,7 +259,7 @@ class _SessionEntityRanker:
 
 def run(config, evaluator_path, output):
     evaluator = Path(evaluator_path).resolve()
-    output = Path(output)
+    output = output_path(output)
     if output.exists():
         raise FileExistsError(output)
     truth_path = evaluator / "exp/ground_truth/devset.json"

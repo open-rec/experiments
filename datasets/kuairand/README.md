@@ -23,3 +23,30 @@ upload type, tag, and upload date to OpenRec item content fields. User features
 and `video_features_statistic_1k.csv` are intentionally excluded because their
 historical availability has not been established. Ordinary/random exposure
 strata remain separate. Inspect tab semantics before interpreting is_click.
+
+## Run the comparisons
+
+From `experiments/`, prepare one input for all models. The FM baseline
+and the [best recorded Transformer](../../results/README.md#kuairand-1k)
+use the same video metadata. The Transformer requires CUDA and attends to
+the last 50 eligible clicks. Use all three seeds to reproduce the reported
+mean and sample standard deviation.
+
+```bash
+.venv/bin/python -m openrec_experiments.cli prepare \
+  --config datasets/kuairand/prepare.json --output data/processed/kuairand-1k-content.parquet
+.venv/bin/python -m openrec_experiments.cli run \
+  --config datasets/kuairand/baseline.json --output runs/kuairand/fm-seed42
+for seed in 42 43 44; do
+  .venv/bin/python -m openrec_experiments.cli run \
+    --config datasets/kuairand/best.json --seed "$seed" \
+    --output "runs/kuairand/best-seed$seed"
+done
+```
+
+For a ranking model limited to global point-in-time features, use
+[`pit-global.json`](pit-global.json) with `run`. Its explicit feature list
+excludes video metadata even though the shared input contains it. The
+[original paper configuration](https://github.com/open-rec/experiments/blob/v0.1.0/studies/baselines/kuairand-pit-global.json)
+used a separate behavior-only input. Random exposures stay out of training,
+model selection and history. Report Standard and Random AUC separately.

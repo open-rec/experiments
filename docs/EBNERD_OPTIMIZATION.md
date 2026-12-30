@@ -4,7 +4,7 @@
 
 This document records the feature-engineering path that raised OpenRec's
 EB-NeRD-small LightGBM ranking baseline from **0.680412** to a peak test
-impression-macro AUC of **0.822243**. The active pruned feature set scores
+impression-macro AUC of **0.822243**. The pruned feature set scored
 **0.822026** with five fewer inputs.
 
 The main lesson is that the largest gains did not come from a larger model or
@@ -36,8 +36,9 @@ All results below use seed 42 and the same candidate-complete evaluation:
   impression. It becomes visible only to later requests.
 
 Run manifests preserve data hashes, source state, parameters, environment, and
-the exact feature names. The active configuration is
-[`ebnerd-feature-stage14-past-engagement.json`](../studies/baselines/ebnerd-feature-stage14-past-engagement.json).
+the exact feature names. The [stage 14 configuration](../datasets/ebnerd/best.json)
+keeps the original fixed 500-tree training schedule. The [dataset guide](../datasets/ebnerd/README.md)
+explains changes to the feature matrix since these measurements.
 
 ## Improvement sequence
 
@@ -55,10 +56,10 @@ the exact feature names. The active configuration is
 | Causal past exposure | Candidate exposure over 5m, 1h and all history | 0.796136 | +0.042005 |
 | 24h exposure and momentum | 24h state and short/long exposure change | 0.796423 | +0.000287 |
 | Causal past engagement | Past `read_time / candidate_count` state | **0.822243** | **+0.025821** |
-| Pruned active matrix | Five zero-use redundant columns removed | **0.822026** | -0.000217 |
+| Pruned matrix | Five zero-use redundant columns removed | **0.822026** | -0.000217 |
 
 The cumulative gain over the original LightGBM content baseline is **+0.141614**
-for the active matrix and **+0.141831** at the measured peak.
+for the pruned matrix and **+0.141831** at the measured peak.
 
 ## Why the effective features worked
 
@@ -150,25 +151,23 @@ finished.
 | Fixed-history time decay | 0.752433 | -0.001698; simple exponential decay added noise; removed |
 | 20% EB-NeRD-large sample | 0.710047 | Sampling broke continuous histories and query-size parity; not a valid scale proxy |
 | Fixed-history title semantic similarity | 0.822132 | -0.000111 test and -0.002214 validation; removed |
-| Five-column importance pruning | 0.822026 | -0.000217 accepted for a smaller 192-dimensional active matrix |
+| Five-column importance pruning | 0.822026 | -0.000217 accepted for a smaller 192-dimensional matrix |
 
 Raw title sentence embeddings had little effect because semantic meaning alone
 does not encode current popularity, repetition, user exposure, or delayed
 engagement. Candidate-to-history semantic similarity was a more appropriate
 interaction, but it still did not improve the strong behavioral model.
 
-## Feature cleanup and active contract
+## Feature pruning
 
-Failed feature families are removed from executable code and the shared
-catalog; their measured results remain in reports to prevent accidental repeat
-work. The active catalog is version 13 with 160 features. The stage-14 model
-uses 192 encoded inputs after removing these redundant zero-use columns:
+At the time of the study the catalog was version 13 with 160 features.
+Pruning the following five redundant columns left 192 encoded inputs.
 
-- `interaction.user_category_seen`;
-- `interaction.user_item_seen`;
-- `temporal.is_freshest`;
-- `temporal.published_within_6h`;
-- `interaction.candidate_fixed_history_seen`.
+- `interaction.user_category_seen`
+- `interaction.user_item_seen`
+- `temporal.is_freshest`
+- `temporal.published_within_6h`
+- `interaction.candidate_fixed_history_seen`
 
 The corresponding continuous counts, recencies, and ages remain available, so
 the information loss is small. Retraining changed test AUC by -0.000217.
@@ -195,7 +194,7 @@ the information loss is small. Retraining changed test AUC by -0.000217.
 
 ## Remaining gap to the reference winner
 
-The active causal model scores 0.822026 versus 0.838472 for the reproduced
+The historical pruned model scored 0.822026 versus 0.838472 for the reproduced
 winning-code small LightGBM path, a gap of 0.016446. The reference pipeline also
 uses future-impression and transductive global statistics, plus richer
 TF-IDF/SVD similarities across title, subtitle, body, topics, categories,
@@ -207,10 +206,7 @@ EB-NeRD-large training with complete or representative ranking groups. Future
 impression features should remain a separately labeled challenge-only protocol,
 not enter the online OpenRec baseline.
 
-The retained [common-feature model comparison](../results/ebnerd-small-common-features-v2.md)
-reports the current pruned configuration; the
-[earlier three-seed comparison](../results/ebnerd-small-model-comparison-v1.md) records the stage-7
-model matrix. The former standalone LightGBM and winner-reproduction summary files are no longer
-present in this checkout. Historical measurements above retain their stated protocols; the
-[reference environment guide](../docker/recsys2024-reference/README.md) documents how to run the
-winner code, not a replacement result report.
+The [best recorded OpenRec run](../results/README.md#eb-nerd-small) used
+the full stage 14 feature set before pruning. The
+[reference environment guide](../docker/recsys2024-reference/README.md)
+explains how to run the challenge winner's code.
